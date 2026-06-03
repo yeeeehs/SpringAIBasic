@@ -2,8 +2,11 @@ package kopo.poly;
 
 import kopo.poly.dto.NlpDTO;
 import kopo.poly.dto.OcrDTO;
+import kopo.poly.dto.StudentDTO;
 import kopo.poly.service.INlpService;
 import kopo.poly.service.IOcrService;
+import kopo.poly.service.IStudentService;
+import kopo.poly.service.impl.StudentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -21,6 +24,8 @@ public class SpringAiBasicApplication implements CommandLineRunner {
 
     private final INlpService nlpService;
 
+    private final IStudentService studentService;
+
     public static void main(String[] args) {
         SpringApplication.run(SpringAiBasicApplication.class, args);
     }
@@ -30,48 +35,96 @@ public class SpringAiBasicApplication implements CommandLineRunner {
 
         log.info("자바 프로그래밍 시작!!");
 
-        String filePath = "Image";
-        String fileName = "sample01.png";
+//        String filePath = "Image";
+//        String fileName = "sample01.png";
+//
+//        OcrDTO pDTO = new OcrDTO();
+//
+//        pDTO.setFilePath(filePath);
+//        pDTO.setFileName(fileName);
+//
+//        OcrDTO rDTO = ocrService.getReadforImageText(pDTO);
+//
+//        String result = rDTO.getResult();
+//
+//        log.info("인식된 문자열");
+//        log.info(result);
+//
+//        log.info("------------------------------------------------");
+//        NlpDTO  nlpDTO = nlpService.getPlainText(result);
+//        log.info("형태소별 품사 분석 결과 : " + nlpDTO.getResult());
+//
+//        nlpDTO = nlpService.getNouns(result);
+//
+//        List<String> nouns = nlpDTO.getNouns();
+//
+//        Set<String> distinct = new HashSet<>(nouns);
+//
+//        log.info("중복 제거 수행 전 단어 수 : " + nouns.size());
+//        log.info("중복 제거 수행 후 단어 수 : " + distinct.size());
+//
+//        Map<String, Integer> rMap = new HashMap<>();
+//
+//        for(String s : distinct) {
+//            int count = Collections.frequency(nouns, s);
+//            rMap.put(s, count);
+//
+//            log.info(s + " : " + count);
+//        }
+//
+//        List<Map.Entry<String, Integer>> sortResult = new LinkedList<>(rMap.entrySet());
+//
+//        Collections.sort(sortResult, (o1, o2) -> o2.getValue().compareTo(o1.getValue()));
+//
+//        log.info("가장 많이 사용된 단어는? : " + sortResult);
 
-        OcrDTO pDTO = new OcrDTO();
+        StudentDTO pDTO;
+        List<StudentDTO> rList;
 
-        pDTO.setFilePath(filePath);
-        pDTO.setFileName(fileName);
+        pDTO = new StudentDTO();
 
-        OcrDTO rDTO = ocrService.getReadforImageText(pDTO);
+        pDTO.setUserId("hglee67");
+        pDTO.setUserName("이협건");
+        pDTO.setEmail("hglee67@kopo.ac.kr");
+        pDTO.setAddr("서울");
 
-        String result = rDTO.getResult();
+        rList = studentService.insertStudent(pDTO);
 
-        log.info("인식된 문자열");
-        log.info(result);
+        rList.forEach(dto -> {
+            log.info("DB에 저장된 아이디 : " + dto.getUserId());
+            log.info("DB에 저장된 이름 : " + dto.getUserName());
+            log.info("DB에 저장된 이메일 : " + dto.getEmail());
+            log.info("DB에 저장된 주소 : " + dto.getAddr());
+        });
 
-        log.info("------------------------------------------------");
-        NlpDTO  nlpDTO = nlpService.getPlainText(result);
-        log.info("형태소별 품사 분석 결과 : " + nlpDTO.getResult());
+        pDTO = new StudentDTO();
 
-        nlpDTO = nlpService.getNouns(result);
+        pDTO.setUserId("hglee67");
+        pDTO.setUserName("이협건_수정");
+        pDTO.setEmail("hglee67@kopo.ac.kr_수정");
+        pDTO.setAddr("서울_수정");
 
-        List<String> nouns = nlpDTO.getNouns();
+        rList = studentService.updateStudent(pDTO);
 
-        Set<String> distinct = new HashSet<>(nouns);
+        rList.forEach(dto -> {
+            log.info("DB에 저장된 아이디 : " + dto.getUserId());
+            log.info("DB에 저장된 이름 : " + dto.getUserName());
+            log.info("DB에 저장된 이메일 : " + dto.getEmail());
+            log.info("DB에 저장된 주소 : " + dto.getAddr());
+        });
 
-        log.info("중복 제거 수행 전 단어 수 : " + nouns.size());
-        log.info("중복 제거 수행 후 단어 수 : " + distinct.size());
+        pDTO = new StudentDTO();
 
-        Map<String, Integer> rMap = new HashMap<>();
+        pDTO.setUserId("hglee67");
 
-        for(String s : distinct) {
-            int count = Collections.frequency(nouns, s);
-            rMap.put(s, count);
+        rList = studentService.deleteStudent(pDTO);
 
-            log.info(s + " : " + count);
-        }
-
-        List<Map.Entry<String, Integer>> sortResult = new LinkedList<>(rMap.entrySet());
-
-        Collections.sort(sortResult, (o1, o2) -> o2.getValue().compareTo(o1.getValue()));
-
-        log.info("가장 많이 사용된 단어는? : " + sortResult);
+        rList.forEach(dto -> {
+            log.info("DB에 저장된 아이디 : " + dto.getUserId());
+            log.info("DB에 저장된 이름 : " + dto.getUserName());
+            log.info("DB에 저장된 이메일 : " + dto.getEmail());
+            log.info("DB에 저장된 주소 : " + dto.getAddr());
+        });
 
         log.info("자바 프로그래밍 종료!!");
     }
